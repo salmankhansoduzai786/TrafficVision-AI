@@ -915,5 +915,31 @@ elif page == "📊 Model Performance":
             ]
         }
     ))
+    st.plotly_chart(fig)
+if page.endswith("About Project"):
+    st.title("About TrafficVision AI")
+    st.caption("Intelligent Traffic Management System")
+    st.divider()
 
-    
+    st.subheader("Project Overview")
+    st.write("TrafficVision AI is an AI-based smart traffic management system.")
+
+    st.subheader("Project Features")
+    st.markdown("""
+    - Traffic Prediction
+    - Smart Traffic Signals
+    - Emergency Route Planning
+    - Vehicle Detection
+    - Video Detection
+    - Model Performance
+    """)
+
+    st.subheader("Technologies Used")
+    st.write("Python, Streamlit, Machine Learning, YOLO, OpenCV and Plotly")
+
+    st.subheader("Developer Information")
+    st.write("Name: Salman Zahoor")
+    st.write("Program: BS Artificial Intelligence")
+    st.write("University: Superior University")
+    st.write("Subject: AI Lab")
+    st.write("Version: 3.0")    
