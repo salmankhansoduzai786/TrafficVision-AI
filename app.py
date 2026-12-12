@@ -140,7 +140,7 @@ def chart(fig):
         font=dict(color="#0F172A"),
         margin=dict(l=30, r=30, t=45, b=30)
     )
-    st.plotly_chart(fig, width="stretch")
+    st.plotly_chart(fig, use_container_width=True)
 
 
 @st.cache_resource
