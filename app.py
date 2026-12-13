@@ -6,6 +6,7 @@ import joblib
 from pathlib import Path
 from datetime import date
 from PIL import Image
+from city_analytics import CITIES, city_profile, city_hourly_forecast, city_comparison
 
 from traffic_prediction import predict_traffic
 from signal_control import smart_signal
@@ -31,7 +32,7 @@ BASE = Path(__file__).resolve().parent
 st.markdown("""
 <style>
 .stApp {
-    background: #F1F5F9;
+    background: #EAF0F8;
     color: #0F172A;
 }
 [data-testid="stSidebar"] {
@@ -56,7 +57,8 @@ st.markdown("""
         120deg,#071426,#123D80
     );
     padding: 30px;
-    border-radius: 18px;
+    border-radius: 22px;
+    box-shadow: 0 15px 35px #0F172A30;
     color: white;
     margin-bottom: 25px;
 }
@@ -74,7 +76,7 @@ st.markdown("""
     padding: 20px;
     border-radius: 15px;
     border: 1px solid #DCE5F0;
-    box-shadow: 0 4px 15px #00000008;
+    box-shadow: 0 10px 30px #0F172A12;
 }
 [data-testid="stMetricValue"] {
     color: #123D80;
@@ -115,6 +117,24 @@ st.markdown("""
     margin-bottom: 15px;
     color: #0F172A;
 }
+
+/* TrafficVision 4.1 premium dashboard */
+.stApp {background:linear-gradient(160deg,#EEF4FB 0%,#F8FAFC 65%,#E9F3FF 100%)}
+.block-container {max-width:1450px;padding-top:1.35rem}
+.tv-hero{background:radial-gradient(circle at 88% 5%,rgba(56,189,248,.24),transparent 35%),linear-gradient(115deg,#08162E,#102D58 65%,#164783);padding:36px 40px;border-radius:24px;color:white;box-shadow:0 16px 36px rgba(15,23,42,.16);margin-bottom:20px}
+.tv-hero h1{font-size:clamp(1.65rem,3vw,2.55rem);letter-spacing:-.045em;color:#fff;margin:13px 0 9px;font-weight:800}
+.tv-hero p{color:#B9D4F1;font-size:1rem;margin:0}
+.tv-eyebrow{font-size:.7rem;font-weight:800;letter-spacing:.18em;color:#7DD3FC}
+.tv-pill{float:right;color:#A7F3D0;letter-spacing:.06em;border:1px solid rgba(167,243,208,.4);border-radius:50px;padding:5px 12px}
+[data-testid="stMetric"]{border-radius:18px;border:1px solid #DDE8F4;background:linear-gradient(145deg,#fff,#F4F9FF);box-shadow:0 7px 20px rgba(19,46,89,.07);min-height:138px}
+[data-testid="stMetricLabel"]{font-size:.78rem;letter-spacing:.045em;font-weight:750}
+[data-testid="stMetricValue"]{font-size:1.85rem;font-weight:800}
+.tv-module{background:#fff;border:1px solid #E1EAF4;border-radius:17px;padding:21px 20px;min-height:166px;margin-bottom:16px;box-shadow:0 7px 22px rgba(18,44,85,.06)}
+.tv-module b{font-size:1.02rem;color:#0B2545}
+.tv-module p{font-size:.85rem;color:#526780;line-height:1.55;margin-top:9px}
+.tv-icon{font-size:1.6rem;margin-bottom:8px}
+[data-testid="stSidebar"]{background:linear-gradient(180deg,#071426,#112C53)}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -140,6 +160,7 @@ def chart(fig):
         font=dict(color="#0F172A"),
         margin=dict(l=30, r=30, t=45, b=30)
     )
+    fig.update_layout(font_family="Arial", hovermode="x unified", colorway=["#06b6d4", "#6366f1", "#f59e0b", "#10b981"])
     st.plotly_chart(fig, use_container_width=True)
 
 
@@ -171,6 +192,7 @@ page = st.sidebar.radio(
         "📷 Vehicle Detection",
         "🎥 Video Detection",
         "📊 Model Performance",
+        "🇵🇰 Pakistan City Analytics",
         "ℹ️ About Project"
     ]
 )
@@ -178,7 +200,10 @@ page = st.sidebar.radio(
 st.sidebar.divider()
 st.sidebar.success("ML Metrics Loaded")
 st.sidebar.caption("Artificial Intelligence Lab")
-st.sidebar.caption("TrafficVision AI | Version 3.0")
+st.sidebar.caption("TrafficVision AI | Version 4.0")
+st.sidebar.divider()
+selected_city = st.sidebar.selectbox("🇵🇰 Pakistan city (simulation)", CITIES)
+st.sidebar.caption("City adjustments are illustrative, not live Pakistani traffic measurements.")
 
 
 # =========================
@@ -186,154 +211,48 @@ st.sidebar.caption("TrafficVision AI | Version 3.0")
 # =========================
 
 if page == "🏠 Dashboard":
-
-    hero(
-        "TrafficVision AI",
-        "Intelligent Traffic Management and Smart City Analytics"
-    )
-
-    st.caption(
-        "AI POWERED • MACHINE LEARNING • COMPUTER VISION"
-    )
-
-    c1, c2, c3, c4 = st.columns(4)
-
-    c1.metric(
-        "Model R² Score",
-        f"{metrics['r2'] * 100:.2f}%"
-    )
-
-    c2.metric(
-        "Dataset Records",
-        "48,204"
-    )
-
-    c3.metric(
-        "Mean Absolute Error",
-        f"{metrics['mae']:.1f}"
-    )
-
-    c4.metric(
-        "Routing Algorithms",
-        "3"
-    )
-
-    st.subheader("24-Hour Traffic Forecast")
-
+    st.markdown("""<div class="tv-hero"><div class="tv-eyebrow">TRAFFICVISION / INTELLIGENCE PLATFORM <span class="tv-pill">● DEMO MODE</span></div><h1>Smart Mobility Command Center</h1><p>Pakistan city scenarios · AI traffic forecasting · intelligent intersection operations</p></div>""", unsafe_allow_html=True)
+    st.caption(f"📍 {selected_city}  •  Educational scenario using a US-trained model. Not live Pakistani traffic observations.")
+    volumes = city_hourly_forecast(selected_city, day=0, month=11, temp=25)
     hours = list(range(24))
-
-    volumes = [
-        predict_traffic(
-            h, 0, 11, 25, 0, 0, 30
-        )[0]
-        for h in hours
-    ]
-
-    df = pd.DataFrame({
-        "Hour": hours,
-        "Vehicles": volumes
-    })
-
-    left, right = st.columns([2, 1])
-
+    peak = max(volumes)
+    avg = sum(volumes) / len(volumes)
+    peak_hour = volumes.index(peak)
+    status = "Heavy" if peak >= 4000 else "Moderate" if peak >= 2000 else "Low"
+    c1,c2,c3,c4 = st.columns(4)
+    c1.metric("SCENARIO PEAK", f"{peak:,}", "vehicles / hour")
+    c2.metric("AVERAGE FLOW", f"{avg:,.0f}", "vehicles / hour")
+    c3.metric("PEAK WINDOW", f"{peak_hour:02d}:00", "scenario hour")
+    c4.metric("MODEL R²", f"{metrics['r2']*100:.2f}%", "US baseline test")
+    st.markdown("### Traffic intelligence overview")
+    left,right = st.columns([1.8,1])
     with left:
-
-        fig = px.area(
-            df,
-            x="Hour",
-            y="Vehicles",
-            title="Predicted Traffic Volume",
-            color_discrete_sequence=["#2563EB"]
-        )
-
+        fig = go.Figure()
+        fig.add_trace(go.Scatter(x=hours,y=volumes,mode="lines",fill="tozeroy",name="Illustrative flow",line=dict(color="#38BDF8",width=4,shape="spline"),fillcolor="rgba(56,189,248,.16)",hovertemplate="%{x}:00<br>%{y:,.0f} vehicles/hr<extra></extra>"))
+        fig.add_vline(x=peak_hour,line_dash="dot",line_color="#F59E0B",opacity=.8)
+        fig.update_layout(title=f"{selected_city} · 24-hour traffic scenario",height=375,xaxis=dict(title="Hour of day",dtick=3,gridcolor="#E2E8F0"),yaxis=dict(title="Illustrative vehicles / hour",gridcolor="#E2E8F0"),showlegend=False)
         chart(fig)
-
     with right:
-
-        peak_hour = int(
-            df.loc[df["Vehicles"].idxmax(), "Hour"]
-        )
-
-        st.markdown("### Traffic Insights")
-
-        st.metric(
-            "Peak Traffic",
-            f"{max(volumes):,.0f}"
-        )
-
-        st.metric(
-            "Peak Hour",
-            f"{peak_hour:02d}:00"
-        )
-
-        st.metric(
-            "Average Volume",
-            f"{sum(volumes)/24:,.0f}"
-        )
-
-    st.subheader("Intelligent System Modules")
-
-    a, b, c = st.columns(3)
-
+        fig=go.Figure(go.Indicator(mode="gauge+number",value=round(peak),title={"text":"Peak traffic load (scenario)"},gauge={"axis":{"range":[0,max(8000,int(peak*1.25))]},"bar":{"color":"#2563EB"},"steps":[{"range":[0,2000],"color":"#D1FAE5"},{"range":[2000,4000],"color":"#FEF3C7"},{"range":[4000,max(8000,int(peak*1.25))],"color":"#FEE2E2"}]}))
+        fig.update_layout(height=375)
+        chart(fig)
+    st.markdown("### Nationwide city comparison")
+    df_cities=pd.DataFrame(city_comparison()).sort_values("Illustrative volume",ascending=True)
+    fig=px.bar(df_cities,x="Illustrative volume",y="City",orientation="h",color="Congestion",color_discrete_map={"Low":"#10B981","Moderate":"#F59E0B","Heavy":"#F43F5E"},hover_data={"Illustrative volume":":,"},labels={"Illustrative volume":"Scenario vehicles / hour"})
+    fig.update_layout(height=475,legend_title_text="Scenario level",yaxis_title=None)
+    chart(fig)
+    st.markdown("### System capabilities")
+    a,b,c=st.columns(3)
     with a:
-        st.markdown("""
-        <div class="info-card">
-        <h3>📈 Traffic Forecasting</h3>
-        Predict traffic volume using machine learning.
-        </div>
-        """, unsafe_allow_html=True)
-
+        st.markdown('<div class="tv-module"><div class="tv-icon">📈</div><b>AI Traffic Prediction</b><p>Hourly demand forecasting and city scenario comparisons.</p></div>',unsafe_allow_html=True)
+        st.markdown('<div class="tv-module"><div class="tv-icon">🚑</div><b>Emergency Routing</b><p>Compare BFS, DFS and A* routes on a demonstration network.</p></div>',unsafe_allow_html=True)
     with b:
-        st.markdown("""
-        <div class="info-card">
-        <h3>🚦 Adaptive Signals</h3>
-        Simulate intelligent traffic signal decisions.
-        </div>
-        """, unsafe_allow_html=True)
-
+        st.markdown('<div class="tv-module"><div class="tv-icon">🚦</div><b>Adaptive Smart Signals</b><p>Visual intersection simulation and adaptive timing decisions.</p></div>',unsafe_allow_html=True)
+        st.markdown('<div class="tv-module"><div class="tv-icon">📷</div><b>Vehicle Detection</b><p>Image-based vehicle identification with the supplied model.</p></div>',unsafe_allow_html=True)
     with c:
-        st.markdown("""
-        <div class="info-card">
-        <h3>🚑 Emergency Routing</h3>
-        Compare routes using AI search algorithms.
-        </div>
-        """, unsafe_allow_html=True)
-
-    a, b, c = st.columns(3)
-
-    with a:
-        st.markdown("""
-        <div class="info-card">
-        <h3>📷 Vehicle Detection</h3>
-        Detect vehicles using YOLO computer vision.
-        </div>
-        """, unsafe_allow_html=True)
-
-    with b:
-        st.markdown("""
-        <div class="info-card">
-        <h3>🎥 Video Analytics</h3>
-        Analyze vehicles in uploaded traffic videos.
-        </div>
-        """, unsafe_allow_html=True)
-
-    with c:
-        st.markdown("""
-        <div class="info-card">
-        <h3>📊 Model Evaluation</h3>
-        Review machine learning performance.
-        </div>
-        """, unsafe_allow_html=True)
-
-    st.caption(
-        "Forecast based on historical US highway data "
-        "and example weather conditions."
-    )
-
-
-# =========================
-# TRAFFIC PREDICTION
-# =========================
+        st.markdown('<div class="tv-module"><div class="tv-icon">🎥</div><b>Video Analytics</b><p>Analyze traffic videos and detected vehicle classes.</p></div>',unsafe_allow_html=True)
+        st.markdown('<div class="tv-module"><div class="tv-icon">📊</div><b>Model Evaluation</b><p>Inspect held-out test results from the Python ML pipeline.</p></div>',unsafe_allow_html=True)
+    st.caption("Methodology: 7 compulsory ML stages are implemented in backend Python files, not shown as a frontend workflow page. City volumes are illustrative, not observed local counts.")
 
 elif page == "📈 Traffic Prediction":
 
@@ -400,6 +319,9 @@ elif page == "📈 Traffic Prediction":
             clouds
         )
 
+        baseline_volume = volume
+        volume = round(volume * city_profile(selected_city)["scenario_factor"])
+        st.caption(f"Illustrative {selected_city} scenario based on a US-trained model baseline ({baseline_volume:,} vehicles/hour); NOT a locally validated forecast.")
         a, b = st.columns(2)
 
         a.metric(
@@ -494,6 +416,7 @@ elif page == "🚦 Smart Signals":
         None if emergency == "None" else emergency
     )
 
+    st.caption(f"Intersection simulation for {selected_city} — animated demo, not a live CCTV feed.")
     show_simulation(signals)
 
     cols = st.columns(4)
@@ -866,6 +789,24 @@ elif page == "🎥 Video Detection":
 # =========================
 # MODEL PERFORMANCE
 # =========================
+
+
+elif page == "🇵🇰 Pakistan City Analytics":
+    hero("Pakistan Smart City Intelligence", "12 cities · interactive scenario analytics · educational simulation")
+    st.warning("City traffic volumes below are illustrative scenarios derived from a US-trained baseline, NOT measured or real-time Pakistani city data.")
+    rows = city_comparison()
+    df_cities = pd.DataFrame(rows)
+    st.subheader("City scenario comparison")
+    fig = px.bar(df_cities.sort_values("Illustrative volume"), x="Illustrative volume", y="City", orientation="h", color="Congestion", color_discrete_map={"Low":"#10b981","Moderate":"#f59e0b","Heavy":"#ef4444"}, title="Illustrative vehicles/hour (not real-world counts)")
+    fig.update_layout(height=540)
+    chart(fig)
+    st.subheader(f"{selected_city} · 24-hour scenario")
+    forecast = city_hourly_forecast(selected_city)
+    fig2 = go.Figure()
+    fig2.add_trace(go.Scatter(x=list(range(24)), y=forecast, mode="lines+markers", fill="tozeroy", line=dict(color="#06b6d4", width=3), name="Scenario"))
+    fig2.update_layout(xaxis_title="Hour", yaxis_title="Illustrative vehicles/hour")
+    chart(fig2)
+    st.dataframe(df_cities, use_container_width=True, hide_index=True)
 
 elif page == "📊 Model Performance":
 
